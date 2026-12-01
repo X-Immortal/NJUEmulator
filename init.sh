@@ -9,8 +9,7 @@ function addenv() {
   echo "If you use shell other than bash, please add these environment variables manually."
 }
 
-# usage: init repo branch directory trace [env]
-# trace = true|false
+# usage: init repo branch directory [env]
 function init() {
   if [ -d $3 ]; then
     echo "$3 is already initialized, skipping..."
@@ -20,34 +19,22 @@ function init() {
   while [ ! -d $3 ]; do
     git clone -b $2 git@github.com:$1.git $3
   done
-  log="$1 `cd $3 && git log --oneline --no-abbrev-commit -n1`"$'\n'
 
-  if [ $4 == "true" ] ; then
-    rm -rf $3/.git
-    git add -A $3
-    git commit -am "$1 $2 initialized"$'\n\n'"$log"
-  else
-    sed -i -e "/^\/$3/d" .gitignore
-    echo "/$3" >> .gitignore
-    git add -A .gitignore
-    git commit --no-verify --allow-empty -am "$1 $2 initialized without tracing"$'\n\n'"$log"
-  fi
-
-  if [ $5 ] ; then
-    addenv $5 $3
+  if [ $4 ] ; then
+    addenv $4 $3
   fi
 }
 
 case $1 in
   nemu)
-    init NJU-ProjectN/nemu ics2024 nemu true NEMU_HOME
+    init NJU-ProjectN/nemu ics2024 nemu NEMU_HOME
     ;;
   abstract-machine)
-    init NJU-ProjectN/abstract-machine ics2024 abstract-machine true AM_HOME
-    init NJU-ProjectN/fceux-am ics2021 fceux-am false
+    init NJU-ProjectN/abstract-machine ics2024 abstract-machine AM_HOME
+    init NJU-ProjectN/fceux-am ics2021 fceux-am
     ;;
   am-kernels)
-    init NJU-ProjectN/am-kernels ics2021 am-kernels false
+    init NJU-ProjectN/am-kernels ics2021 am-kernels
     if [ -d extra-tests ]; then
       for f in extra-tests/cpu-tests/*.c; do
         [ -e "$f" ] && ln -sf "../../../../$f" am-kernels/tests/cpu-tests/tests/
@@ -57,13 +44,13 @@ case $1 in
     fi
     ;;
   nanos-lite)
-    init NJU-ProjectN/nanos-lite ics2021 nanos-lite true
+    init NJU-ProjectN/nanos-lite ics2021 nanos-lite
     ;;
   navy-apps)
-    init NJU-ProjectN/navy-apps ics2024 navy-apps true NAVY_HOME
+    init NJU-ProjectN/navy-apps ics2024 navy-apps NAVY_HOME
     ;;
   riscv-tests-am)
-    init NJU-ProjectN/riscv-tests-am master riscv-tests-am false
+    init NJU-ProjectN/riscv-tests-am master riscv-tests-am
     ;;
   *)
     echo "Invalid input..."
